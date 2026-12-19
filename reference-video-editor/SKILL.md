@@ -7,6 +7,8 @@ description: Edit finished vertical videos (Reels, Shorts, TikTok, Facebook ads)
 
 The user supplies raw footage, usually a script, and one or more finished videos they like. Return finished videos that look like they came from the same editor, with cleaner choices. Reply in the user's language, in plain words; they judge videos, not commands.
 
+This skill works in Claude Code and in Google Antigravity. Every path below is relative to this skill's own folder (the one holding this SKILL.md): run scripts as `node <skill-folder>/scripts/<name>.mjs` from the work folder. Commands that take minutes (transcribe, render) run in the background or in a terminal the user can see; check on them instead of waiting blindly. To show the user a video or picture, give its path or open it with the system's default app.
+
 Scripts are in `scripts/`, run with `node`. They need Node, ffmpeg, Chrome and, for text behind the person, `npx hyperframes` (fetched by npm). Sources are read, never changed, moved or overwritten. Bundled: `assets/sounds/` (music and effects), `presets/` (studied brands), `examples/` (a complete project.json).
 
 ## What decides the result
