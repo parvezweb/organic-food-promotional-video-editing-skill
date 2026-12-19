@@ -1,0 +1,10 @@
+{
+  "bar": { "src": "green-bar.png", "h": 174 },
+  "outro": { "src": "outro-4k.mp4", "gain": 0 },
+  "logo": { "src": "logo.png", "x": 48, "y": 93, "w": 120, "round": true },
+  "caption": { "look": "pop", "size": 74, "line": 108, "bottom": 1665, "color": "#ffffff", "dim": "rgba(255,255,255,.6)", "accent": "#f7941d", "accentText": "#ffffff", "active": "#ffd400" },
+  "label": { "size": 78, "bottom": 1470, "color": "#ffffff", "accent": "#f7941d", "look": "box" },
+  "card": { "size": 62, "bottom": 1480, "bg": "#f99a0c", "color": "#ffffff", "cps": 45 },
+  "hook": { "top": 330, "size": 92, "bg": "#f7941d", "color": "#ffffff", "bg2": "#ffffff", "color2": "#0b8a1f" },
+  "behind": { "top": 230, "size": 130, "color": "#ffffff", "color2": "#ffd400" }
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:transparent;overflow:hidden}
+#s{position:absolute;left:0;top:0;width:1080px;height:1920px;font-family:Cap,"Hind Siliguri","Nirmala UI",sans-serif;font-weight:700;color:#fff}
+#s>*{position:absolute}
+.cap{left:0;right:0;text-align:center;white-space:nowrap}
+.cap .ln{display:block}
+.sh{text-shadow:0 3px 4px rgba(0,0,0,.75),0 0 14px rgba(0,0,0,.45)}
+.hl{display:inline-block;border-radius:12px;padding:0 14px;box-shadow:0 4px 10px rgba(0,0,0,.3);text-shadow:none;line-height:1.32}
+.pop{text-shadow:0 5px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.5);-webkit-text-stroke:9px #111;paint-order:stroke fill}
+.pop .w{display:inline-block;transform-origin:50% 80%}
+.pop .k{display:inline-block;border-radius:14px;padding:0 16px;-webkit-text-stroke:0;text-shadow:none;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.bh{left:0;right:0;text-align:center;white-space:nowrap;line-height:.98;letter-spacing:-2px;-webkit-text-stroke:8px #151515;paint-order:stroke fill}
+.card{border-radius:22px;text-align:center;padding:22px 34px;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap}
+.card div{line-height:1.36}
+.rise{display:inline-block;overflow:hidden;padding:.1em .06em;vertical-align:bottom}
+.rise>span{display:inline-block}
+</style>
+<div id="s"></div>
+<script>
+// Everything on screen is a pure function of t, so each frame can be drawn on its own.
+let P, S;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => 1 - Math.pow(1 - cl(x), 3);
+const q = x => Math.round(x * 20) / 20;
+const graphemes = s => [...new Intl.Segmenter('bn', { granularity: 'grapheme' }).segment(s)].map(x => x.segment);
+
+async function init(p) {
+  P = p; S = p.style;
+  if (S.font) { const f = new FontFace('Cap', `url("${S.font}")`, { weight: '700' }); await f.load(); document.fonts.add(f); }
+  for (const u of [S.logo?.src, S.bar?.src].filter(Boolean)) { const i = new Image(); i.src = u; await i.decode(); }
+  return true;
+}
+const visible = (e, t) => t >= e.start - 1e-4 && t < e.end - 1e-4;
+
+// Whole phrase shows dim, each word lights up when spoken; runs of hl words share one accent box.
+function caption(c, t) {
+  const k = S.caption, a = q(Math.min(cl((t - c.start) / .12 + .34), cl((c.end - t) / .12)));
+  const on = w => w.t <= t + 1e-4;
+  const lines = c.lines.map(l => {
+    const parts = [];
+    for (let i = 0; i < l.length;) {
+      if (!l[i].hl) { parts.push(`<span style="color:${on(l[i]) ? k.color : k.dim}">${esc(l[i].w)}</span>`); i++; continue; }
+      const g = []; while (i < l.length && l[i].hl) g.push(l[i++]);
+      const text = g.map(w => esc(w.w)).join(' ');
+      parts.push(on(g[0]) ? `<span class="hl" style="background:${k.accent};color:${k.accentText}">${text}</span>`
+        : `<span style="display:inline-block;line-height:1.32;color:${k.dim};padding:0 14px">${text}</span>`);
+    }
+    return `<span class="ln"><span class="m">${parts.join(' ')}</span></span>`;
+  });
+  return `<div class="cap sh" style="bottom:${1920 - k.bottom}px;font-size:${k.size}px;line-height:${k.line}px;opacity:${a}">${lines.join('')}</div>`;
+}
+// "pop" look: a word appears with a small bounce when it is spoken; the latest one is yellow.
+const bounce = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 0.35 * Math.sin(Math.PI * x) * (1 - x) * 2 - 0.0;
+function capPop(c, t) {
+  const k = S.caption, a = q(cl((c.end - t) / .1));
+  const all = c.lines.flat().filter(w => w.t <= t + 1e-4), last = all[all.length - 1];
+  const lines = c.lines.map(l => {
+    const parts = [];
+    for (let i = 0; i < l.length;) {
+      const g = [l[i]]; if (l[i].hl) while (l[i + g.length]?.hl) g.push(l[i + g.length]);
+      i += g.length;
+      const p = q(cl((t - g[0].t) / .16)), sc = p ? (.55 + .45 * p) * (1 + .16 * Math.sin(Math.PI * p)) : 1;
+      const vis = g[0].t <= t + 1e-4 ? 1 : 0, text = g.map(w => esc(w.w)).join(' ');
+      if (g[0].hl) parts.push(`<span class="w k" style="opacity:${vis};background:${k.accent};color:#fff;transform:rotate(-3deg) scale(${sc.toFixed(3)})">${text}</span>`);
+      else parts.push(`<span class="w" style="opacity:${vis};color:${g.includes(last) ? (k.active || '#ffd400') : '#fff'};transform:scale(${sc.toFixed(3)})">${text}</span>`);
+    }
+    return `<span class="ln"><span class="m">${parts.join(' ')}</span></span>`;
+  });
+  return `<div class="cap pop" style="bottom:${1920 - k.bottom}px;font-size:${k.size}px;line-height:${k.line}px;opacity:${a}">${lines.join('')}</div>`;
+}
+// Big words behind the person (the renderer lays the cut-out person over them).
+function behind(c, t) {
+  const k = S.behind || {}, p = ease((t - c.start) / .35), out = cl((c.end - t) / .15);
+  return `<div class="bh" style="top:${c.top ?? k.top ?? 210}px;opacity:${q(Math.min(p, out))};transform:scale(${(1.1 - .1 * p).toFixed(3)})">${c.lines.map((l, i) =>
+    `<div style="font-size:${(c.size || k.size || 190) * (i ? .82 : 1)}px;color:${i % 2 ? (k.color2 || '#ffd400') : (k.color || '#ffffff')};text-shadow:0 8px 24px rgba(0,0,0,.35);transform:translateY(${((1 - ease((t - c.start - i * .12) / .35)) * 60).toFixed(1)}px)"><span class="m">${esc(l)}</span></div>`).join('')}</div>`;
+}
+// Quick white flash on a cut.
+function flash(c, t) { return `<div style="left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:${q(.55 * (1 - cl((t - c.start) / (c.end - c.start))))}"></div>`; }
+// Product name: words rise from below, one after another.
+function label(c, t) {
+  const k = S.label, box = (c.look || k.look) === 'box';
+  const words = c.text.split(/\s+/).map((x, i) => `<span class="rise"><span style="transform:translateY(${q(1 - ease((t - c.start - i * .1) / .28)) * 115}%)">${esc(x)}</span></span>`).join(' ');
+  return `<div class="cap ${box ? '' : 'sh'}" style="bottom:${1920 - k.bottom}px;font-size:${k.size}px;color:${c.color || k.color}"><span class="m ${box ? 'hl' : ''}" ${box ? `style="background:${k.accent};padding:0 26px"` : ''}>${words}</span></div>`;
+}
+// Address or contact card: text types itself in.
+function card(c, t) {
+  const k = S.card, a = q(Math.min(ease((t - c.start) / .2), cl((c.end - t) / .12)));
+  let n = Math.floor((t - c.start) * (c.cps || k.cps));
+  const lines = c.lines.map(l => {
+    const g = graphemes(l), m = Math.max(0, Math.min(g.length, n)); n -= g.length;
+    return `<div>${esc(g.slice(0, m).join(''))}<span style="opacity:0">${esc(g.slice(m).join(''))}</span></div>`;
+  });
+  return `<div class="card m" style="left:50%;bottom:${1920 - (c.bottom || k.bottom)}px;background:${k.bg};color:${k.color};font-size:${c.size || k.size}px;opacity:${a};transform:translateX(-50%) scale(${.92 + .08 * a})">${lines.join('')}</div>`;
+}
+// Opening headline in the upper part of the frame.
+function hook(c, t) {
+  const k = S.hook, a = q(Math.min(ease((t - c.start) / .24), cl((c.end - t) / .16)));
+  return `<div class="cap" style="top:${k.top}px;font-size:${c.size || k.size}px;opacity:${a};transform:scale(${1.12 - .12 * a})">${c.lines.map((l, i) =>
+    `<div style="margin-bottom:14px"><span class="hl m" style="background:${i % 2 ? k.bg2 : k.bg};color:${i % 2 ? k.color2 : k.color};padding:4px 28px">${esc(l)}</span></div>`).join('')}</div>`;
+}
+function draw(t) {
+  let h = '';
+  if (t < P.bodyEnd - 1e-4) {
+    if (S.logo?.src) h += `<img src="${S.logo.src}" style="left:${S.logo.x}px;top:${S.logo.y}px;width:${S.logo.w}px;${S.logo.round ? 'border-radius:50%' : ''}">`;
+    if (S.bar?.src) h += `<img src="${S.bar.src}" style="left:0;top:${1920 - S.bar.h}px;width:1080px;height:${S.bar.h}px">`;
+  }
+  const bh = (P.behind || []).filter(e => visible(e, t)), cap = S.caption.look === 'pop' ? capPop : caption;
+  let top = '';
+  for (const e of bh) h = behind(e, t) + h;          // under logo and bar
+  for (const [k, f] of [['labels', label], ['captions', cap], ['cards', card], ['hooks', hook], ['flashes', flash]])
+    for (const e of P[k] || []) if (visible(e, t) && !(bh.length && (k === 'captions' || k === 'labels' || k === 'hooks'))) h += f(e, t);
+  const el = document.getElementById('s');
+  if (draw.last !== h) { el.innerHTML = h; draw.last = h; }
+  return h;
+}
+// Text that would leave the 40 px side margins.
+function overflow() {
+  return [...document.querySelectorAll('.m')].filter(e => { const b = e.getBoundingClientRect(); return b.left < 39 || b.right > 1041; }).map(e => e.textContent.trim());
+}
+</script>
