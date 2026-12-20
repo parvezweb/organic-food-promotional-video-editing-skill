@@ -93,11 +93,19 @@ const broll = (P.broll || []).map((b, i) => {
   if (r.f1 <= r.f0) problems.push(`broll ${i}: has no length on the timeline`);
   return r;
 }).sort((a, b) => a.f0 - b.f0);
+// Frame rounding leaves 1-3 frame slivers of the main shot (a flash of the wrong picture) or tiny overlaps
+// where b-roll is meant to run back to back or to the end of its segment: snap those ends together.
+const edges = [...new Set(segs.flatMap(s => [s.f0, s.f1]))];
+broll.forEach((b, i) => {
+  const near = [broll[i + 1]?.f0, ...edges].filter(e => e !== undefined && e > b.f0 + 2 && Math.abs(e - b.f1) <= 3);
+  if (near.length) b.f1 = near.reduce((x, e) => Math.abs(e - b.f1) < Math.abs(x - b.f1) ? e : x);
+});
 broll.forEach((b, i) => { if (i && broll[i - 1].f1 > b.f0) problems.push(`broll overlaps at ${(b.f0 / fps).toFixed(2)}s`); });
 
 const music = P.music?.src && { ...P.music, src: abs(P.music.src) };
 const voice = P.voice?.src && { ...P.voice, src: abs(P.voice.src) };
-const sfx = (P.sfx || []).map(x => ({ ...x, src: abs(x.src), at: T(x.at, x.seg) }));
+// An effect timed a little before its segment (a whoosh lead-in on the first shot) starts at 0 instead of failing.
+const sfx = (P.sfx || []).map(x => ({ ...x, src: abs(x.src), at: Math.max(0, T(x.at, x.seg)) }));
 for (const x of [music, voice, ...sfx]) if (x && !fs.existsSync(x.src)) problems.push(`audio not found: ${x.src}`);
 
 // ---------- picture pieces: the main track with b-roll cut in over it ----------
@@ -257,7 +265,7 @@ ff(['-f', 'concat', '-safe', '0', '-i', list(path.join(tmp, 'a.txt'), clips), '-
   } else mix.push(main);
   sfx.forEach((x, i) => {
     inp.push('-i', x.src);
-    fc.push(`[${k++}:a]${stereo},${x.dur ? `atrim=end=${x.dur},afade=t=out:st=${Math.max(0, x.dur - .3).toFixed(2)}:d=0.3,` : ""}volume=${x.gain ?? -14}dB,adelay=${Math.round(x.at * 1000)}:all=1[s${i}]`);
+    fc.push(`[${k++}:a]${stereo},${x.dur ? `atrim=end=${x.dur},afade=t=out:st=${Math.max(0, x.dur - .3).toFixed(2)}:d=0.3,` : ""}volume=${x.gain ?? -14}dB,adelay=${Math.max(0, Math.round(x.at * 1000))}:all=1[s${i}]`);
     mix.push(`[s${i}]`);
   });
   fc.push(`${mix.join('')}${mix.length > 1 ? `amix=inputs=${mix.length}:normalize=0:duration=first` : 'anull'},atrim=end=${dur}[o]`);

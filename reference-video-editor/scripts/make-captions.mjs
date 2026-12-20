@@ -15,7 +15,9 @@ import { args } from './lib.mjs';
 
 const o = args(), pf = path.resolve(o._[0] || 'project.json'), root = path.dirname(pf);
 const P = JSON.parse(fs.readFileSync(pf, 'utf8'));
-const F = o.fixes ? JSON.parse(fs.readFileSync(path.resolve(o.fixes), 'utf8')) : {};
+// Bangla letters like য় can be stored two ways; compare everything in one form (NFC) or fixes silently miss.
+const nfc = v => typeof v === 'string' ? v.normalize('NFC') : Array.isArray(v) ? v.map(nfc) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k.normalize('NFC'), nfc(x)])) : v;
+const F = nfc(o.fixes ? JSON.parse(fs.readFileSync(path.resolve(o.fixes), 'utf8')) : {});
 const fix = F.fix || {}, split = F.split || {}, join = F.join || [], drop = new Set(F.drop || []), hl = new Set(F.hl || []);
 const max = F.maxWords || 6, tdir = path.resolve(root, o.transcripts || 'transcripts');
 const abs = p => path.isAbsolute(p) ? p : path.resolve(root, p);
@@ -32,7 +34,7 @@ const tr = src => {
 const caps = [];
 for (const s of P.segments) {
   const segs = tr(s.src);
-  const words = segs.flatMap(x => x.words || []).filter(w => w.t >= s.in - .05 && w.t < s.out - .05);
+  const words = segs.flatMap(x => x.words || []).map(w => ({ ...w, w: w.w.normalize('NFC') })).filter(w => w.t >= s.in - .05 && w.t < s.out - .05);
   const out = [];
   for (let i = 0; i < words.length; i++) {
     const w = words[i], j = join.find(([a, b]) => a === w.w && words[i + 1]?.w === b);

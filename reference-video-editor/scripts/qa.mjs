@@ -48,6 +48,7 @@ console.log(`     cuts seen: ${cuts.map(tc).join(', ') || 'none'}`);
 const frames = [...new Set(cuts.flatMap(c => [Math.round(c * p.fps) - 1, Math.round(c * p.fps) + 2]))];
 for (const x of fs.readdirSync(out)) if (/^(cuts|seconds)-\d+\.jpg$/.test(x)) fs.rmSync(path.join(out, x));
 const tile = 'scale=200:-2,tile=10x4:padding=3:color=red';
-if (frames.length) ff(['-i', f, '-an', '-vf', `select='${frames.map(n => `eq(n\\,${n})`).join('+')}',${tile}`, '-fps_mode', 'vfr', '-q:v', '3', path.join(out, 'cuts-%02d.jpg')]);
+// One sheet per 40 frames: a single select over a long video's many cuts is too long for ffmpeg.
+for (let i = 0; i < frames.length; i += 40) ff(['-i', f, '-an', '-vf', `select='${frames.slice(i, i + 40).map(n => `eq(n\\,${n})`).join('+')}',${tile}`, '-fps_mode', 'vfr', '-frames:v', '1', '-q:v', '3', path.join(out, `cuts-${String(i / 40 + 1).padStart(2, '0')}.jpg`)]);
 ff(['-i', f, '-an', '-vf', `fps=1,${tile}`, '-fps_mode', 'vfr', '-q:v', '3', path.join(out, 'seconds-%02d.jpg')]);
 console.log(`     sheets in ${path.resolve(out)} - look at them, the numbers do not judge the picture`);

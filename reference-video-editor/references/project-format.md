@@ -38,7 +38,7 @@ With `"seg"`, every time in that entry (`start`, `end`, `at`, word `t`) is in se
 | Field | Meaning |
 |---|---|
 | `segments[]` | Main track, in order. `in`/`out` source seconds. Optional `speed`, `gain` (dB), `audio: false`, `flip`, `rotate` (90, -90, 180: for phones filmed sideways with no rotation tag) |
-| `broll[]` | Picture laid over the main track; main sound continues. `at`, `dur` in seconds; `in` is the source start |
+| `broll[]` | Picture laid over the main track; main sound continues. `at`, `dur` in seconds; `in` is the source start. Takes `rotate`, `crop`, `zoom`, `grade` like a segment. Ends within 3 frames of the next b-roll or a segment edge snap to it |
 | `crop` | `x`,`y` 0-1 pick the part kept, `scale` above 1 punches in |
 | `zoom` | `[from, to]` slow move across the shot, e.g. `[1, 1.06]`. Both at least 1 |
 | `fit` | `cover` (default) or `contain` with `bg`: `blur`, or a colour name |
@@ -64,4 +64,4 @@ With `"seg"`, every time in that entry (`start`, `end`, `at`, word `t`) is in se
 To make a preset for another brand: folder `presets/<name>/` with `style.json`, the images it names, and `GUIDE.md`.
 
 
-A full real example: `examples/return-guarantee-project.json`.
+Full real examples: `examples/return-guarantee-project.json` (talking head with b-roll, ~60 s) and `examples/kismis-five-varieties-project.json` (five product varieties, reading parts covered with stock, ~2 min; its caption fixes in `examples/kismis-fixes.json`).

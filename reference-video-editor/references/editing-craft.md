@@ -8,6 +8,8 @@ A presenter usually says a line several times; the last complete take is often t
 - Between sentences leave 0.1-0.3 s. Remove pauses over about 0.5 s, repeated words and "উম", unless a pause gives a product action time to finish.
 - Two pieces of the same framing joined directly make a jump. Cover the join with b-roll, or change the size of the second piece by at least 15% (`crop.scale` 1.15-1.25).
 - Cut on an action: the hand enters the dates, the packet starts to pour.
+- **Never join two parts of one sentence across a long pause** to shorten it ("এই হল আমাদের পাঁচ … ধরনের কিশমিশের সংগ্রহ"). The voice changes pitch and breath across the pause and the join sounds broken even when no word is cut. Cut between sentences, or drop the sentence, or start at a later phrase that begins after a clean silence.
+- To find a clean silence, measure loudness every 50 ms (`astats` RMS); speech sits around -10 to -25 dB, a real gap below -45 dB for at least 0.2 s. Transcript word times inside a phrase are estimates and can be 0.3 s off.
 - Whisper phrase times can be off by a few tenths. Set cut points against the pause list in `analysis.md`, which is measured.
 
 ## B-roll
@@ -16,6 +18,13 @@ A presenter usually says a line several times; the last complete take is often t
 - Keep the face on screen for the greeting, for a promise and for the call to act.
 - Do not show the wrong product. When the right shot does not exist, stay on the presenter and tell the user what to film.
 - Do not use the same shot twice within 20 s.
+
+## Reading from a paper
+Presenters often read the longer lines from a paper or a cardboard sheet held low: the eyes drop, the head bends. Those seconds look weak, so:
+- Keep the voice and cover the whole stretch with b-roll, from its first to its last frame; split it into shots of 1.5-3 s, each matched to what is being said (the variety named, the box being opened, a close-up for "দেখতে খুব সুন্দর").
+- Keep the presenter on screen where he talks into the lens or shows the product in his hands; add one short product insert there at most.
+- Clips often go: talks to camera, bends away (dead seconds, cut them), then reads. Split such a clip into two segments.
+- A hook spoken while reading becomes a montage of the strongest product shots under the voice.
 
 ## Shots taken from finished videos
 They already carry a logo, a bar and perhaps captions.
